@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two Truths & an Exaggeration — Residential Real Estate Edition</title>
+<style>
+:root {
+  --bg: #08080c;
+  --surface: #14141c;
+  --surface-2: #1c1c28;
+  --text: #f5f5f7;
+  --text-dim: #8a8a9a;
+  --text-mute: #5a5a6a;
+  --accent: #ff6b35;
+  --accent-2: #f7931e;
+  --success: #10d999;
+  --warning: #ffb800;
+  --danger: #ff3b5c;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.16);
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+*:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
+  font-feature-settings: "ss01", "ss02", "cv11";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  min-height: 100%;
+  overflow-x: hidden;
+}
+
+body { min-height: 100vh; position: relative; }
+
+.screen {
+  min-height: 100vh;
+  display: none;
+  flex-direction: column;
+  animation: screenEnter 0.5s var(--ease-out);
+}
+.screen.active { display: flex; }
+
+@keyframes screenEnter {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ SPLASH ============ */
+.splash {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.splash-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 0%, rgba(255, 107, 53, 0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 0% 100%, rgba(16, 217, 153, 0.12) 0%, transparent 55%),
+    radial-gradient(ellipse 70% 50% at 100% 100%, rgba(247, 59, 92, 0.10) 0%, transparent 55%);
+  pointer-events: none;
+}
+
+.splash-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+}
+
+.splash-content {
+  position: relative;
+  z-index: 1;
+  max-width: 840px;
+  width: 100%;
+}
+
+.title-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--accent);
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  font-size: clamp(2.75rem, 8vw, 6rem);
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  margin-bottom: 1.5rem;
+}
+
+.title .line-1 {
+  background: linear-gradient(135deg, #fff 0%, #b0b0c0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.title em {
+  font-style: normal;
+  background: linear-gradient(135deg, #ff6b35 0%, #ffb800 50%, #ff3b5c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  position: relative;
+  display: inline-block;
+}
+
+.subtitle {
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+  color: var(--text-dim);
+  line-height: 1.55;
+  margin-bottom: 3rem;
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.subtitle strong { color: var(--text); font-weight: 600; }
+
+.difficulty-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+  text-align: left;
+}
+
+.difficulty-card {
+  background: rgba(255,255,255,0.025);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 1.75rem 1.5rem 1.5rem;
+  cursor: pointer;
+  transition: all 0.35s var(--ease-out);
+  position: relative;
+  overflow: hidden;
+}
+
+.difficulty-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--card-accent);
+  opacity: 0.8;
+}
+
+.difficulty-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 120%, var(--card-accent) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity 0.4s var(--ease);
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+.difficulty-card:hover {
+  background: rgba(255,255,255,0.05);
+  border-color: var(--card-accent);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px -20px var(--card-accent);
+}
+
+.difficulty-card:hover::after { opacity: 0.15; }
+
+.difficulty-card[data-level="rookie"] { --card-accent: #10d999; }
+.difficulty-card[data-level="pro"] { --card-accent: #ffb800; }
+.difficulty-card[data-level="boss"] { --card-accent: #ff3b5c; }
+
+.difficulty-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--card-accent), rgba(255,255,255,0.1));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  margin-bottom: 1.25rem;
+}
+
+.difficulty-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+  color: var(--text);
+}
+
+.difficulty-desc {
+  color: var(--text-dim);
+  font-size: 0.92rem;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+  min-height: 3em;
+}
+
+.difficulty-stat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.difficulty-stat .arrow {
+  color: var(--card-accent);
+  font-size: 1rem;
+  transition: transform 0.3s var(--ease);
+}
+
+.difficulty-card:hover .arrow { transform: translateX(4px); }
+
+.splash-footer {
+  margin-top: 3rem;
+  font-size: 0.78rem;
+  color: var(--text-mute);
+  letter-spacing: 0.05em;
+}
+
+/* ============ GAME ============ */
+.game { padding: 0; position: relative; }
+
+.top-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 2rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+
+.top-nav .crumb {
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.top-nav .crumb .divider { color: rgba(255,255,255,0.4); }
+.top-nav .difficulty-tag {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(10px);
+}
+
+.btn-exit {
+  background: rgba(0,0,0,0.3);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  letter-spacing: 0.05em;
+}
+.btn-exit:hover { background: rgba(0,0,0,0.5); border-color: rgba(255,255,255,0.4); }
+
+.hero {
+  position: relative;
+  min-height: 380px;
+  display: flex;
+  align-items: flex-end;
+  padding: 5rem 2rem 3rem;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  transition: background 0.6s var(--ease);
+}
+
+.hero-motif {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.95;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hero-motif svg {
+  position: absolute;
+  right: -5%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 65%;
+  max-width: 720px;
+  height: auto;
+  filter: drop-shadow(0 20px 60px rgba(0,0,0,0.35));
+}
+
+.hero-noise {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.12;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23n)' opacity='0.9'/></svg>");
+  pointer-events: none;
+}
+
+.hero-content {
+  max-width: 1080px;
+  margin: 0 auto;
+  width: 100%;
+  position: relative;
+}
+
+.hero-meta {
+  display: flex;
+  gap: 0.9rem;
+  align-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-bottom: 1.25rem;
+  color: rgba(255,255,255,0.92);
+}
+
+.hero-meta .pill {
+  padding: 0.3rem 0.75rem;
+  background: rgba(0,0,0,0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.18);
+}
+
+.hero-title {
+  font-size: clamp(2.25rem, 5.5vw, 4rem);
+  font-weight: 800;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: white;
+  text-shadow: 0 4px 40px rgba(0,0,0,0.35);
+  max-width: 780px;
+}
+
+.hero-prompt {
+  margin-top: 1.25rem;
+  font-size: clamp(1rem, 1.4vw, 1.1rem);
+  color: rgba(255,255,255,0.9);
+  max-width: 620px;
+  font-weight: 500;
+}
+
+.progress-wrap {
+  max-width: 1080px;
+  margin: 1.5rem auto 0;
+  padding: 0 2rem;
+}
+
+.progress {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.progress-dot {
+  height: 4px;
+  flex: 1;
+  background: var(--border);
+  border-radius: 999px;
+  transition: background 0.4s var(--ease), transform 0.3s var(--ease);
+  position: relative;
+  overflow: hidden;
+}
+.progress-dot.filled { background: var(--accent); }
+.progress-dot.current { background: rgba(255,255,255,0.5); }
+.progress-dot.current::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+  animation: shimmer 1.6s infinite;
+}
+@keyframes shimmer { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+.progress-counter {
+  margin-left: 1rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  white-space: nowrap;
+}
+
+.statements {
+  max-width: 1080px;
+  margin: 2.5rem auto 2rem;
+  padding: 0 2rem;
+  position: relative;
+  z-index: 2;
+}
+
+.statements-label {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  padding-left: 0.25rem;
+}
+
+.statement-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+  margin-bottom: 0.85rem;
+  cursor: pointer;
+  transition: all 0.28s var(--ease-out);
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.statement-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 0.3s var(--ease);
+  transform-origin: center;
+}
+
+.statement-card:hover:not(.disabled) {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+  transform: translateY(-1px);
+}
+.statement-card:hover:not(.disabled)::before { transform: scaleY(1); }
+
+.statement-label {
+  font-weight: 800;
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  letter-spacing: 0.15em;
+  min-width: 2rem;
+  padding-top: 0.1rem;
+  transition: color 0.3s var(--ease);
+}
+
+.statement-card:hover:not(.disabled) .statement-label { color: var(--accent); }
+
+.statement-text {
+  font-size: 1.05rem;
+  line-height: 1.55;
+  flex: 1;
+  color: var(--text);
+}
+
+.statement-card .verdict {
+  margin-left: 1rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  align-self: flex-start;
+  margin-top: 0.1rem;
+  display: none;
+}
+
+.statement-card.reveal .verdict { display: inline-block; }
+
+.statement-card.truth {
+  border-color: rgba(16, 217, 153, 0.35);
+  background: rgba(16, 217, 153, 0.04);
+}
+.statement-card.truth .verdict { background: rgba(16, 217, 153, 0.18); color: var(--success); }
+
+.statement-card.exaggeration {
+  border-color: rgba(255, 59, 92, 0.4);
+  background: rgba(255, 59, 92, 0.05);
+}
+.statement-card.exaggeration .verdict { background: rgba(255, 59, 92, 0.18); color: var(--danger); }
+
+.statement-card.user-pick-correct {
+  border-color: var(--success);
+  box-shadow: 0 0 0 2px rgba(16, 217, 153, 0.3);
+}
+.statement-card.user-pick-incorrect {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px rgba(255, 59, 92, 0.3);
+}
+
+.statement-card.disabled {
+  cursor: default;
+}
+
+.statement-card.dimmed {
+  opacity: 0.55;
+}
+
+.reveal-panel {
+  max-width: 1080px;
+  margin: 1rem auto 2rem;
+  padding: 0 2rem;
+  display: none;
+  animation: revealIn 0.45s var(--ease-out);
+}
+.reveal-panel.show { display: block; }
+
+@keyframes revealIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.reveal-banner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.75rem;
+  border-radius: 16px;
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.reveal-banner.correct {
+  background: linear-gradient(135deg, rgba(16, 217, 153, 0.14), rgba(16, 217, 153, 0.04));
+  border: 1px solid rgba(16, 217, 153, 0.4);
+  color: var(--success);
+}
+.reveal-banner.incorrect {
+  background: linear-gradient(135deg, rgba(255, 59, 92, 0.14), rgba(255, 59, 92, 0.04));
+  border: 1px solid rgba(255, 59, 92, 0.4);
+  color: var(--danger);
+}
+.reveal-banner-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  background: currentColor;
+}
+.reveal-banner-icon span { color: white; }
+
+.reveal-explanation {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 1.5rem 1.75rem;
+}
+
+.reveal-explanation h4 {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-weight: 700;
+  margin-bottom: 0.75rem;
+}
+
+.reveal-explanation p {
+  color: var(--text);
+  line-height: 1.65;
+  font-size: 1.02rem;
+}
+
+.reveal-explanation strong { color: var(--accent); font-weight: 700; }
+
+.nav-row {
+  max-width: 1080px;
+  margin: 2rem auto 3rem;
+  padding: 0 2rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.score-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+.score-chip strong { color: var(--text); font-size: 1rem; }
+
+.btn {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: white;
+  border: none;
+  padding: 0.95rem 2rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.25s var(--ease-out);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: 0.01em;
+}
+.btn:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -8px rgba(255, 107, 53, 0.5); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.btn-ghost:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+  box-shadow: none;
+  background: var(--surface);
+}
+
+.btn-arrow { transition: transform 0.3s var(--ease); }
+.btn:hover .btn-arrow { transform: translateX(3px); }
+
+/* ============ END SCREEN ============ */
+.end-screen {
+  justify-content: center;
+  align-items: center;
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.end-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.end-content {
+  max-width: 680px;
+  width: 100%;
+  position: relative;
+  z-index: 1;
+}
+
+.end-kicker {
+  font-size: 0.78rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 1.5rem;
+}
+
+.grade-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  border: 1px solid;
+}
+.grade-badge.excellent { color: var(--success); background: rgba(16, 217, 153, 0.1); border-color: rgba(16, 217, 153, 0.4); }
+.grade-badge.strong { color: var(--warning); background: rgba(255, 184, 0, 0.1); border-color: rgba(255, 184, 0, 0.4); }
+.grade-badge.okay { color: var(--accent); background: rgba(255, 107, 53, 0.1); border-color: rgba(255, 107, 53, 0.4); }
+.grade-badge.weak { color: var(--danger); background: rgba(255, 59, 92, 0.1); border-color: rgba(255, 59, 92, 0.4); }
+
+.score-display {
+  font-size: clamp(5rem, 15vw, 9rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, #fff 0%, #888 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.score-display .denom { color: var(--text-mute); font-size: 0.4em; font-weight: 700; }
+
+.score-percent {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text-dim);
+  margin-bottom: 2rem;
+}
+
+.end-message {
+  font-size: 1.15rem;
+  color: var(--text);
+  margin-bottom: 3rem;
+  line-height: 1.55;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.end-buttons {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.end-buttons .btn { padding: 0.95rem 1.75rem; }
+
+.breakdown {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  max-width: 520px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.breakdown-stat {
+  padding: 1rem;
+}
+.breakdown-stat .n {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.breakdown-stat .l {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  margin-top: 0.25rem;
+  font-weight: 700;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 720px) {
+  .splash { padding: 2rem 1.25rem; }
+  .difficulty-grid { grid-template-columns: 1fr; }
+  .hero { min-height: 280px; padding: 4.5rem 1.25rem 2.5rem; }
+  .hero-motif svg { width: 80%; opacity: 0.6; }
+  .statements, .reveal-panel, .nav-row, .progress-wrap { padding: 0 1.25rem; }
+  .nav-row { flex-direction: column; align-items: stretch; }
+  .nav-row .btn, .nav-row .score-chip { width: 100%; justify-content: center; }
+  .top-nav { padding: 1rem 1.25rem; }
+  .breakdown { grid-template-columns: 1fr; gap: 0.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH ============ -->
+<div id="splash" class="screen splash active">
+  <div class="splash-bg"></div>
+  <div class="splash-content">
+    <div class="title-kicker">Residential Real Estate · 2023–2026</div>
+    <h1 class="title"><span class="line-1">Two Truths</span><br>&amp; an <em>Exaggeration</em></h1>
+    <p class="subtitle">Three claims per round, all drawn from <strong>52 episodes</strong> of Mike DelPrete's Context podcast. Two are faithful to the source. One is stretched past it. Find the exaggeration.</p>
+    <div class="difficulty-grid">
+      <button class="difficulty-card" data-level="rookie" onclick="startGame('rookie')" aria-label="Start Rookie difficulty">
+        <div class="difficulty-icon">🌱</div>
+        <div class="difficulty-name">Rookie</div>
+        <div class="difficulty-desc">Surface-level facts any industry watcher would know. Obvious distortions.</div>
+        <div class="difficulty-stat"><span>11 Rounds · Green</span><span class="arrow">→</span></div>
+      </button>
+      <button class="difficulty-card" data-level="pro" onclick="startGame('pro')" aria-label="Start Pro difficulty">
+        <div class="difficulty-icon">🎯</div>
+        <div class="difficulty-name">Pro</div>
+        <div class="difficulty-desc">Real numbers and strategic frames. Magnitude errors — easy to miss.</div>
+        <div class="difficulty-stat"><span>11 Rounds · Amber</span><span class="arrow">→</span></div>
+      </button>
+      <button class="difficulty-card" data-level="boss" onclick="startGame('boss')" aria-label="Start Boss difficulty">
+        <div class="difficulty-icon">👑</div>
+        <div class="difficulty-name">Boss</div>
+        <div class="difficulty-desc">Niche entities, attribution swaps, international detail. For the deeply read.</div>
+        <div class="difficulty-stat"><span>11 Rounds · Crimson</span><span class="arrow">→</span></div>
+      </button>
+    </div>
+    <div class="splash-footer">Source material: llm-wiki-residential-real-estate · 53 synthesized sources · Tip: use <kbd style="font-family:inherit;padding:2px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-size:0.72rem;">A</kbd> <kbd style="font-family:inherit;padding:2px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-size:0.72rem;">B</kbd> <kbd style="font-family:inherit;padding:2px 6px;border:1px solid var(--border);border-radius:4px;background:var(--surface);font-size:0.72rem;">C</kbd> to answer</div>
+  </div>
+</div>
+
+<!-- ============ GAME ============ -->
+<div id="game" class="screen game" aria-live="polite"></div>
+
+<!-- ============ END ============ -->
+<div id="end" class="screen end-screen"></div>
+
+<script>
+// ==================================================================
+// ROUND DATA — 33 rounds × 3 claims = 99 statements (66 T + 33 E)
+// ==================================================================
+
+// Shared SVG motif library. Each motif is a self-contained illustration
+// that gets overlaid on the hero's gradient background.
+function motif(kind, paletteLight) {
+  const lite = paletteLight || 'rgba(255,255,255,0.75)';
+  const mid = 'rgba(255,255,255,0.35)';
+  const faint = 'rgba(255,255,255,0.12)';
+  const library = {
+    'portal-z': `<svg viewBox="0 0 600 600"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${lite}"/><stop offset="1" stop-color="${faint}"/></linearGradient></defs><circle cx="300" cy="300" r="220" fill="none" stroke="${mid}" stroke-width="2"/><circle cx="300" cy="300" r="160" fill="none" stroke="${mid}" stroke-width="2"/><circle cx="300" cy="300" r="100" fill="${faint}"/><path d="M200 200 L400 200 L200 400 L400 400" stroke="${lite}" stroke-width="24" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    'gavel': `<svg viewBox="0 0 600 600"><g transform="rotate(-25 300 300)"><rect x="200" y="280" width="200" height="60" rx="8" fill="${lite}"/><rect x="180" y="260" width="240" height="100" rx="12" fill="none" stroke="${lite}" stroke-width="4"/><rect x="290" y="120" width="20" height="200" fill="${lite}"/></g><line x1="120" y1="480" x2="480" y2="480" stroke="${mid}" stroke-width="8"/></svg>`,
+    'ibuy-bot': `<svg viewBox="0 0 600 600"><polygon points="300,100 500,280 500,500 100,500 100,280" fill="none" stroke="${lite}" stroke-width="6"/><rect x="200" y="320" width="80" height="180" fill="${lite}"/><rect x="320" y="320" width="80" height="180" fill="${mid}"/><circle cx="240" cy="240" r="18" fill="${lite}"/><circle cx="360" cy="240" r="18" fill="${lite}"/></svg>`,
+    'merge': `<svg viewBox="0 0 600 600"><circle cx="220" cy="300" r="180" fill="${faint}" stroke="${lite}" stroke-width="3"/><circle cx="380" cy="300" r="180" fill="${faint}" stroke="${lite}" stroke-width="3"/><path d="M220 120 L380 120" stroke="${lite}" stroke-width="3"/><path d="M220 480 L380 480" stroke="${lite}" stroke-width="3"/></svg>`,
+    'rocket': `<svg viewBox="0 0 600 600"><path d="M300 80 C360 160 380 280 340 400 L260 400 C220 280 240 160 300 80 Z" fill="${lite}"/><circle cx="300" cy="240" r="36" fill="${faint}" stroke="${mid}" stroke-width="3"/><path d="M260 400 L220 480 L260 440 Z" fill="${mid}"/><path d="M340 400 L380 480 L340 440 Z" fill="${mid}"/><path d="M270 420 Q300 520 330 420" fill="none" stroke="${lite}" stroke-width="4" stroke-dasharray="6 6"/></svg>`,
+    'cloud': `<svg viewBox="0 0 600 600"><path d="M150 360 Q100 360 100 310 Q100 260 160 260 Q160 180 260 180 Q340 180 360 260 Q440 260 440 320 Q500 320 500 380 Q500 430 440 430 L160 430 Q120 430 120 390 Z" fill="${lite}"/><circle cx="260" cy="320" r="12" fill="${mid}"/><circle cx="340" cy="330" r="12" fill="${mid}"/></svg>`,
+    'market-down': `<svg viewBox="0 0 600 600"><path d="M60 200 L180 320 L260 260 L360 380 L480 240 L540 340" fill="none" stroke="${lite}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M540 340 L540 500 L60 500 L60 200" fill="${faint}"/><line x1="60" y1="500" x2="540" y2="500" stroke="${mid}" stroke-width="3"/><path d="M460 240 L540 340 L500 340" fill="${lite}"/></svg>`,
+    'costar-tower': `<svg viewBox="0 0 600 600"><rect x="240" y="180" width="120" height="320" fill="${lite}"/><rect x="140" y="280" width="100" height="220" fill="${mid}"/><rect x="360" y="240" width="100" height="260" fill="${mid}"/><g fill="${faint}"><rect x="160" y="300" width="14" height="14"/><rect x="200" y="300" width="14" height="14"/><rect x="160" y="340" width="14" height="14"/><rect x="200" y="340" width="14" height="14"/><rect x="260" y="200" width="14" height="14"/><rect x="300" y="200" width="14" height="14"/><rect x="260" y="240" width="14" height="14"/><rect x="300" y="240" width="14" height="14"/></g></svg>`,
+    'crm-card': `<svg viewBox="0 0 600 600"><rect x="120" y="160" width="360" height="280" rx="20" fill="${lite}"/><rect x="160" y="220" width="100" height="100" rx="12" fill="${mid}"/><rect x="280" y="230" width="160" height="16" rx="8" fill="${mid}"/><rect x="280" y="260" width="120" height="12" rx="6" fill="${faint}"/><rect x="160" y="360" width="280" height="12" rx="6" fill="${mid}"/><rect x="160" y="390" width="180" height="12" rx="6" fill="${faint}"/></svg>`,
+    'scale': `<svg viewBox="0 0 600 600"><line x1="300" y1="100" x2="300" y2="400" stroke="${lite}" stroke-width="8"/><line x1="140" y1="200" x2="460" y2="200" stroke="${lite}" stroke-width="8"/><path d="M140 200 L100 320 L180 320 Z" fill="${lite}"/><path d="M460 200 L420 340 L500 340 Z" fill="${mid}"/><rect x="240" y="400" width="120" height="40" fill="${lite}"/><rect x="180" y="440" width="240" height="20" fill="${mid}"/></svg>`,
+    'hourglass': `<svg viewBox="0 0 600 600"><path d="M180 120 L420 120 L300 300 L420 480 L180 480 L300 300 Z" fill="none" stroke="${lite}" stroke-width="6"/><path d="M220 140 L380 140 L300 260 Z" fill="${lite}"/><path d="M220 460 L380 460 L300 340 Z" fill="${mid}"/><circle cx="300" cy="300" r="6" fill="${lite}"/></svg>`,
+    'attach': `<svg viewBox="0 0 600 600"><circle cx="220" cy="300" r="100" fill="none" stroke="${lite}" stroke-width="14"/><circle cx="380" cy="300" r="100" fill="none" stroke="${lite}" stroke-width="14"/><rect x="280" y="280" width="40" height="40" fill="${lite}"/><path d="M120 180 L180 220" stroke="${mid}" stroke-width="4"/><path d="M420 380 L480 420" stroke="${mid}" stroke-width="4"/></svg>`,
+    'opex-bar': `<svg viewBox="0 0 600 600"><rect x="120" y="420" width="80" height="60" fill="${lite}"/><rect x="260" y="200" width="80" height="280" fill="${mid}"/><rect x="400" y="280" width="80" height="200" fill="${faint}" stroke="${lite}" stroke-width="3"/><line x1="80" y1="500" x2="520" y2="500" stroke="${lite}" stroke-width="4"/><text x="160" y="400" text-anchor="middle" fill="${lite}" font-size="24" font-weight="700">$1</text><text x="300" y="180" text-anchor="middle" fill="${lite}" font-size="24" font-weight="700">$5</text></svg>`,
+    'lock': `<svg viewBox="0 0 600 600"><rect x="180" y="280" width="240" height="200" rx="20" fill="${lite}"/><path d="M220 280 L220 220 A80 80 0 0 1 380 220 L380 280" fill="none" stroke="${lite}" stroke-width="20"/><circle cx="300" cy="360" r="20" fill="${faint}"/><rect x="290" y="360" width="20" height="60" fill="${faint}"/></svg>`,
+    'handshake': `<svg viewBox="0 0 600 600"><rect x="100" y="280" width="160" height="60" rx="8" fill="${lite}"/><rect x="340" y="280" width="160" height="60" rx="8" fill="${mid}"/><rect x="240" y="260" width="120" height="100" rx="12" fill="${lite}"/><circle cx="180" cy="220" r="50" fill="${faint}" stroke="${lite}" stroke-width="3"/><circle cx="420" cy="220" r="50" fill="${faint}" stroke="${lite}" stroke-width="3"/></svg>`,
+    'phases': `<svg viewBox="0 0 600 600"><rect x="80" y="340" width="140" height="140" rx="8" fill="${lite}"/><rect x="230" y="260" width="140" height="220" rx="8" fill="${mid}"/><rect x="380" y="180" width="140" height="300" rx="8" fill="${faint}" stroke="${lite}" stroke-width="3"/><circle cx="150" cy="280" r="24" fill="${lite}"/><circle cx="300" cy="200" r="24" fill="${mid}"/><circle cx="450" cy="120" r="24" fill="${lite}"/></svg>`,
+    'network': `<svg viewBox="0 0 600 600"><g stroke="${mid}" stroke-width="2" fill="none"><line x1="300" y1="300" x2="120" y2="180"/><line x1="300" y1="300" x2="480" y2="180"/><line x1="300" y1="300" x2="120" y2="420"/><line x1="300" y1="300" x2="480" y2="420"/><line x1="300" y1="300" x2="300" y2="100"/><line x1="300" y1="300" x2="300" y2="500"/></g><circle cx="300" cy="300" r="30" fill="${lite}"/><circle cx="120" cy="180" r="18" fill="${lite}"/><circle cx="480" cy="180" r="18" fill="${lite}"/><circle cx="120" cy="420" r="18" fill="${lite}"/><circle cx="480" cy="420" r="18" fill="${lite}"/><circle cx="300" cy="100" r="18" fill="${mid}"/><circle cx="300" cy="500" r="18" fill="${mid}"/></svg>`,
+    'pyramid': `<svg viewBox="0 0 600 600"><polygon points="300,120 460,480 140,480" fill="none" stroke="${lite}" stroke-width="4"/><polygon points="300,120 360,240 240,240" fill="${lite}"/><polygon points="240,240 360,240 400,340 200,340" fill="${mid}"/><line x1="140" y1="480" x2="460" y2="480" stroke="${mid}" stroke-width="3"/></svg>`,
+    'coin-stack': `<svg viewBox="0 0 600 600"><ellipse cx="300" cy="460" rx="160" ry="28" fill="${mid}"/><rect x="140" y="400" width="320" height="60" fill="${lite}"/><ellipse cx="300" cy="400" rx="160" ry="28" fill="${faint}" stroke="${lite}" stroke-width="2"/><rect x="160" y="340" width="280" height="60" fill="${lite}"/><ellipse cx="300" cy="340" rx="140" ry="24" fill="${faint}" stroke="${lite}" stroke-width="2"/><rect x="180" y="280" width="240" height="60" fill="${lite}"/><ellipse cx="300" cy="280" rx="120" ry="20" fill="${faint}" stroke="${lite}" stroke-width="2"/><text x="300" y="310" text-anchor="middle" fill="${mid}" font-size="36" font-weight="800">$</text></svg>`,
+    'arrow-lead': `<svg viewBox="0 0 600 600"><path d="M100 300 L420 300 L420 200 L540 300 L420 400 L420 300" fill="${lite}" stroke="${lite}" stroke-width="2"/><circle cx="150" cy="200" r="20" fill="${mid}"/><circle cx="200" cy="420" r="20" fill="${mid}"/><circle cx="100" cy="300" r="20" fill="${lite}"/></svg>`,
+    'house-cash': `<svg viewBox="0 0 600 600"><path d="M180 280 L300 160 L420 280 L420 460 L180 460 Z" fill="${lite}"/><rect x="260" y="340" width="80" height="120" fill="${faint}"/><rect x="200" y="300" width="60" height="40" fill="${mid}"/><rect x="340" y="300" width="60" height="40" fill="${mid}"/><circle cx="140" cy="180" r="40" fill="${lite}"/><text x="140" y="195" text-anchor="middle" fill="${mid}" font-size="40" font-weight="800">$</text><circle cx="460" cy="180" r="40" fill="${lite}"/><text x="460" y="195" text-anchor="middle" fill="${mid}" font-size="40" font-weight="800">$</text></svg>`,
+    'employee': `<svg viewBox="0 0 600 600"><circle cx="300" cy="220" r="80" fill="${lite}"/><path d="M180 500 Q180 340 300 340 Q420 340 420 500" fill="${lite}"/><rect x="260" y="460" width="80" height="40" rx="4" fill="${mid}"/><text x="300" y="488" text-anchor="middle" fill="${lite}" font-size="22" font-weight="800">W-2</text></svg>`,
+    'globe': `<svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="200" fill="none" stroke="${lite}" stroke-width="4"/><ellipse cx="300" cy="300" rx="200" ry="80" fill="none" stroke="${mid}" stroke-width="2"/><ellipse cx="300" cy="300" rx="80" ry="200" fill="none" stroke="${mid}" stroke-width="2"/><ellipse cx="300" cy="300" rx="140" ry="200" fill="none" stroke="${mid}" stroke-width="2"/><line x1="100" y1="300" x2="500" y2="300" stroke="${lite}" stroke-width="2"/><circle cx="300" cy="300" r="200" fill="${faint}"/></svg>`,
+    'guru': `<svg viewBox="0 0 600 600"><path d="M200 480 L200 280 L160 280 L300 140 L440 280 L400 280 L400 480 Z" fill="${lite}"/><rect x="260" y="340" width="80" height="140" fill="${faint}"/><circle cx="300" cy="240" r="20" fill="${mid}"/></svg>`,
+    'subscription': `<svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="180" fill="none" stroke="${lite}" stroke-width="6" stroke-dasharray="8 8"/><path d="M300 120 A180 180 0 0 1 480 300" fill="none" stroke="${lite}" stroke-width="14" stroke-linecap="round"/><text x="300" y="320" text-anchor="middle" fill="${lite}" font-size="80" font-weight="800">$</text><text x="300" y="370" text-anchor="middle" fill="${mid}" font-size="22" font-weight="700" letter-spacing="4">MONTHLY</text></svg>`,
+    'tomo': `<svg viewBox="0 0 600 600"><path d="M300 140 L460 300 L460 500 L140 500 L140 300 Z" fill="${lite}"/><rect x="260" y="360" width="80" height="140" fill="${faint}"/><rect x="180" y="340" width="60" height="60" fill="${mid}"/><rect x="360" y="340" width="60" height="60" fill="${mid}"/><circle cx="300" cy="100" r="24" fill="${lite}" opacity="0.9"/></svg>`,
+    'ghost': `<svg viewBox="0 0 600 600"><path d="M160 480 L160 260 Q160 140 300 140 Q440 140 440 260 L440 480 L400 440 L360 480 L320 440 L280 480 L240 440 L200 480 Z" fill="${lite}" opacity="0.8"/><circle cx="250" cy="260" r="20" fill="${faint}"/><circle cx="350" cy="260" r="20" fill="${faint}"/><path d="M240 320 Q300 360 360 320" stroke="${faint}" stroke-width="4" fill="none"/></svg>`,
+    'boutique': `<svg viewBox="0 0 600 600"><rect x="180" y="240" width="240" height="240" fill="${lite}"/><path d="M180 240 L300 120 L420 240" fill="${mid}"/><rect x="280" y="340" width="40" height="140" fill="${faint}"/><rect x="220" y="280" width="40" height="40" fill="${faint}"/><rect x="340" y="280" width="40" height="40" fill="${faint}"/><path d="M140 480 L460 480" stroke="${lite}" stroke-width="4"/></svg>`,
+    'crown-alt': `<svg viewBox="0 0 600 600"><path d="M120 380 L120 240 L200 320 L280 200 L300 180 L320 200 L400 320 L480 240 L480 380 Z" fill="${lite}"/><rect x="120" y="400" width="360" height="40" fill="${mid}"/><circle cx="200" cy="320" r="16" fill="${faint}"/><circle cx="300" cy="180" r="20" fill="${mid}"/><circle cx="400" cy="320" r="16" fill="${faint}"/></svg>`,
+    'mountain': `<svg viewBox="0 0 600 600"><polygon points="100,480 220,240 340,360 440,180 560,480" fill="${lite}"/><polygon points="220,240 260,320 180,320" fill="${faint}"/><polygon points="440,180 480,280 400,280" fill="${faint}"/><circle cx="300" cy="140" r="40" fill="${mid}"/></svg>`,
+    'fraction': `<svg viewBox="0 0 600 600"><circle cx="300" cy="300" r="200" fill="none" stroke="${lite}" stroke-width="6"/><path d="M300 100 L300 500" stroke="${lite}" stroke-width="6"/><path d="M100 300 L500 300" stroke="${lite}" stroke-width="6"/><path d="M300 300 L300 100 A200 200 0 0 1 500 300 Z" fill="${lite}"/><path d="M300 300 L100 300 A200 200 0 0 1 300 100 Z" fill="${mid}" opacity="0.6"/></svg>`,
+    'schedule': `<svg viewBox="0 0 600 600"><rect x="140" y="180" width="320" height="300" rx="16" fill="${lite}"/><rect x="140" y="180" width="320" height="60" rx="16" fill="${mid}"/><rect x="180" y="280" width="60" height="60" rx="6" fill="${faint}"/><rect x="270" y="280" width="60" height="60" rx="6" fill="${mid}"/><rect x="360" y="280" width="60" height="60" rx="6" fill="${faint}"/><rect x="180" y="370" width="60" height="60" rx="6" fill="${faint}"/><rect x="270" y="370" width="60" height="60" rx="6" fill="${faint}"/><rect x="360" y="370" width="60" height="60" rx="6" fill="${mid}"/><rect x="200" y="120" width="20" height="100" fill="${lite}"/><rect x="380" y="120" width="20" height="100" fill="${lite}"/></svg>`,
+    'loop-sign': `<svg viewBox="0 0 600 600"><path d="M300 180 C180 180 180 340 300 340 C420 340 420 480 300 480 C180 480 180 340 300 340" fill="none" stroke="${lite}" stroke-width="24" stroke-linecap="round"/><circle cx="300" cy="120" r="36" fill="${lite}"/><path d="M286 120 L298 132 L318 108" stroke="${mid}" stroke-width="4" fill="none"/></svg>`
+  };
+  return library[kind] || library['portal-z'];
+}
+
+// Round data
+const ALL_ROUNDS = [
+  // ======================= ROOKIE (1-11) =======================
+  {
+    id: 1, difficulty: 'rookie',
+    title: "Zillow's Empire-Building",
+    kicker: 'Portal · Super App',
+    palette: ['#0b5fff', '#1e1b70'],
+    motifKind: 'portal-z',
+    claims: [
+      { t: "Zillow acquired Follow Up Boss and integrated it into its Zillow Pro agent offering.", truth: true },
+      { t: "Zillow acquired ShowingTime, a tour-scheduling service that touches most US home transactions.", truth: true },
+      { t: "Zillow acquired Redfin in 2025 as the capstone of its housing super-app strategy.", truth: false }
+    ],
+    reveal: "The third claim is the exaggeration. <strong>Rocket</strong> — not Zillow — acquired Redfin in 2025. Zillow's super-app play has been built through Follow Up Boss, ShowingTime, Dotloop, and Zillow Home Loans. Rocket's Redfin deal is actually a rival ecosystem play, not part of Zillow's."
+  },
+  {
+    id: 2, difficulty: 'rookie',
+    title: "The Sitzer-Burnett Fallout",
+    kicker: 'Regulation · Commissions',
+    palette: ['#5b21b6', '#1e1b4b'],
+    motifKind: 'gavel',
+    claims: [
+      { t: "The March 2024 settlement ended unilateral buyer-agent commission offers through the MLS.", truth: true },
+      { t: "Buyer-broker agreements became effectively mandatory before a buyer tours a home.", truth: true },
+      { t: "The settlement banned buyer-agent commissions outright across the United States.", truth: false }
+    ],
+    reveal: "Commissions were <strong>not</strong> banned. The settlement changed <em>how</em> compensation is offered and disclosed — unilateral MLS offers are gone, and buyer-broker agreements are now explicit — but buyer-side commissions still exist and are negotiated between buyer, seller, and agent."
+  },
+  {
+    id: 3, difficulty: 'rookie',
+    title: "iBuying's Near-Death Experience",
+    kicker: 'iBuying · Proptech',
+    palette: ['#0891b2', '#134e4a'],
+    motifKind: 'ibuy-bot',
+    claims: [
+      { t: "Zillow exited iBuying in 2021 after significant inventory-valuation losses.", truth: true },
+      { t: "Opendoor honored its purchase contracts through the 2022 downturn instead of walking away.", truth: true },
+      { t: "Opendoor tripled its iBuyer market share in 2023 after Zillow's exit.", truth: false }
+    ],
+    reveal: "Opendoor <strong>doubled</strong>, not tripled, its share in 2023. Tripled would have implied a far more dramatic bounce than the data supports — Opendoor's story is steady recovery and a pivot toward agent partnerships, not explosive share capture."
+  },
+  {
+    id: 4, difficulty: 'rookie',
+    title: "Compass Swallows Anywhere",
+    kicker: 'M&A · Consolidation',
+    palette: ['#b45309', '#451a03'],
+    motifKind: 'merge',
+    claims: [
+      { t: "Compass acquired Anywhere Real Estate in 2025, creating Compass International Holdings.", truth: true },
+      { t: "The combined entity spans roughly 340,000 agents across 120 countries.", truth: true },
+      { t: "The merger created a portfolio of 15 distinct real estate brands under one roof.", truth: false }
+    ],
+    reveal: "Compass International Holdings operates <strong>9</strong> brands, not 15. Fifteen would have implied Compass picked up several more franchise marks than it actually did — the roster is large but narrower than it sounds."
+  },
+  {
+    id: 5, difficulty: 'rookie',
+    title: "Rocket's Shopping Spree",
+    kicker: 'Mortgage · Ecosystem',
+    palette: ['#dc2626', '#7f1d1d'],
+    motifKind: 'rocket',
+    claims: [
+      { t: "Rocket acquired Redfin in 2025 as part of its end-to-end homeownership strategy.", truth: true },
+      { t: "Rocket acquired mortgage servicer Mr. Cooper, adding roughly 6 million customers.", truth: true },
+      { t: "The Redfin acquisition made Rocket the largest residential brokerage in the US by sales volume.", truth: false }
+    ],
+    reveal: "Rocket is a <strong>mortgage</strong> company that now owns a brokerage — it is nowhere near the largest US brokerage by sales volume. That title sits with <strong>Compass</strong>. Redfin was a mid-sized brokerage with an employed-agent model; Rocket's gain is ecosystem reach, not brokerage scale."
+  },
+  {
+    id: 6, difficulty: 'rookie',
+    title: "The Cloud Brokerage Flagship",
+    kicker: 'Brokerage · Cloud',
+    palette: ['#7c3aed', '#1e3a8a'],
+    motifKind: 'cloud',
+    claims: [
+      { t: "eXp is a publicly traded cloud brokerage that operates without physical offices.", truth: true },
+      { t: "eXp pairs revenue-share recruiting with agent-equity participation.", truth: true },
+      { t: "eXp was founded by Robert Reffkin as a tech-forward answer to legacy brokerages.", truth: false }
+    ],
+    reveal: "eXp was founded by <strong>Glenn Sanford</strong>, not Robert Reffkin. Reffkin is the co-founder of <em>Compass</em> — a different company with a fundamentally different model. Easy names to swap if you skim fast."
+  },
+  {
+    id: 7, difficulty: 'rookie',
+    title: "The Frozen Housing Market",
+    kicker: 'Market · Macro',
+    palette: ['#475569', '#0f172a'],
+    motifKind: 'market-down',
+    claims: [
+      { t: "US existing-home sales are down roughly 36% from their 2020-2022 peak.", truth: true },
+      { t: "Consumer affordability sits at 40-year lows.", truth: true },
+      { t: "US existing-home sales have fallen more than 60% from their recent peak.", truth: false }
+    ],
+    reveal: "The drop is roughly <strong>36%</strong>, not 60%+. A 60%+ collapse would put us below 2008-crash levels — the current slump is severe, but it's a volume freeze driven by rate lock-in, not a crash of that magnitude."
+  },
+  {
+    id: 8, difficulty: 'rookie',
+    title: "The Portal Challenger",
+    kicker: 'Portals · Advertising',
+    palette: ['#059669', '#064e3b'],
+    motifKind: 'costar-tower',
+    claims: [
+      { t: "CoStar acquired Homes.com and committed over $1B to compete for US portal audience.", truth: true },
+      { t: "Realtor.com is the #2 US consumer portal by audience.", truth: true },
+      { t: "Homes.com surpassed Zillow in US consumer-portal audience share by the end of 2024.", truth: false }
+    ],
+    reveal: "CoStar spent heavily but <strong>did not materially shift share</strong>. Zillow remained the dominant US portal by audience through 2024. Homes.com made noise and secured listings relationships — it didn't overtake the leader."
+  },
+  {
+    id: 9, difficulty: 'rookie',
+    title: "CRM Inside the Super App",
+    kicker: 'Proptech · CRM',
+    palette: ['#ea580c', '#7c2d12'],
+    motifKind: 'crm-card',
+    claims: [
+      { t: "Follow Up Boss is a real estate CRM now owned by Zillow.", truth: true },
+      { t: "Follow Up Boss was integrated into Zillow's agent-facing Zillow Pro product.", truth: true },
+      { t: "Follow Up Boss was built in-house by Zillow as part of its Premier Agent push.", truth: false }
+    ],
+    reveal: "Follow Up Boss was <strong>acquired</strong>, not built in-house. It was a well-regarded independent CRM before Zillow bought it and folded it into the Zillow Pro stack."
+  },
+  {
+    id: 10, difficulty: 'rookie',
+    title: "The Long Commission Squeeze",
+    kicker: 'Economics · Margins',
+    palette: ['#9f1239', '#450a0a'],
+    motifKind: 'scale',
+    claims: [
+      { t: "Retained company dollar has trended from roughly 50% to about 13% over decades.", truth: true },
+      { t: "Commission compression is squeezing brokerage margins across the industry.", truth: true },
+      { t: "Retained company dollar has fallen below 5% industry-wide in recent years.", truth: false }
+    ],
+    reveal: "The trajectory is real, but the current floor sits around <strong>13%</strong> — not below 5%. The multi-decade squeeze is a legitimate crisis story; the sub-5% figure overshoots it by more than 2x."
+  },
+  {
+    id: 11, difficulty: 'rookie',
+    title: "Who's Growing, Who's Shrinking",
+    kicker: 'Brokerage · Agent Count',
+    palette: ['#92400e', '#431407'],
+    motifKind: 'hourglass',
+    claims: [
+      { t: "Brokerages less than 12 years old are generally growing in agent count.", truth: true },
+      { t: "Brokerages 30+ years old are generally shrinking in agent count.", truth: true },
+      { t: "The age-to-trajectory pattern is weak — most legacy franchises are holding steady or growing.", truth: false }
+    ],
+    reveal: "DelPrete's data shows a <strong>near-perfect correlation</strong> between brokerage age and trajectory: younger firms grow, older firms shrink. Saying the pattern is weak inverts the whole finding."
+  },
+
+  // ======================= PRO (12-22) =======================
+  {
+    id: 12, difficulty: 'pro',
+    title: "The Mortgage Attach Climb",
+    kicker: 'Mortgage · Attach',
+    palette: ['#0e7490', '#083344'],
+    motifKind: 'attach',
+    claims: [
+      { t: "Zillow Home Loans' attach rate grew from about 6% to 15% during 2023.", truth: true },
+      { t: "Analysts estimate a structural ceiling near 20-25% for purchase mortgage attach.", truth: true },
+      { t: "Zillow Home Loans' attach rate grew from 6% to 30% during 2023.", truth: false }
+    ],
+    reveal: "The real 2023 climb was <strong>6% → 15%</strong>. A 6-to-30% jump would have busted through the accepted 20-25% structural ceiling in a single year — an extraordinary claim if it were true. The real 6-to-15% is the most-cited number in the category."
+  },
+  {
+    id: 13, difficulty: 'pro',
+    title: "The Opex Gap",
+    kicker: 'Economics · Opex',
+    palette: ['#ca8a04', '#422006'],
+    motifKind: 'opex-bar',
+    claims: [
+      { t: "eXp's opex per transaction is approximately $900.", truth: true },
+      { t: "Compass's opex per transaction sits in the $4,000-$5,000 range.", truth: true },
+      { t: "Compass runs lower opex per transaction than eXp thanks to scale economies.", truth: false }
+    ],
+    reveal: "Compass's opex is roughly <strong>4-5x higher</strong> than eXp's, not lower. This is the structural cost-gap that defines cloud-vs-legacy economics — reversing it misses the entire thesis of why cloud brokerages are growing."
+  },
+  {
+    id: 14, difficulty: 'pro',
+    title: "Clear Cooperation Under Fire",
+    kicker: 'Regulation · MLS',
+    palette: ['#6d28d9', '#2e1065'],
+    motifKind: 'lock',
+    claims: [
+      { t: "Clear Cooperation Policy requires public listings to be submitted to the MLS within one business day.", truth: true },
+      { t: "Compass and Side publicly advocate loosening or removing CCP.", truth: true },
+      { t: "NAR formally repealed Clear Cooperation in 2025.", truth: false }
+    ],
+    reveal: "CCP is <strong>still in force</strong>. It's been challenged — publicly, repeatedly, and by heavyweight players — but no formal repeal has happened. Betting that a contested policy has already fallen is a classic overshoot."
+  },
+  {
+    id: 15, difficulty: 'pro',
+    title: "The Rocket-Compass Pact",
+    kicker: 'Partnership · Mortgage',
+    palette: ['#b91c1c', '#7c2d12'],
+    motifKind: 'handshake',
+    claims: [
+      { t: "Rocket and Compass announced a mortgage partnership in March 2026.", truth: true },
+      { t: "The partnership includes a commitment of approximately 1.2 million leads.", truth: true },
+      { t: "The partnership offers consumers $10,000 and a rate 2% below market.", truth: false }
+    ],
+    reveal: "The real offer is <strong>$6,000 and 1% below market</strong>, not $10K / 2%. The exaggerated version sounds plausible because it's directionally right — it just inflates both levers."
+  },
+  {
+    id: 16, difficulty: 'pro',
+    title: "The Three-Phase Marketing Playbook",
+    kicker: 'Inventory · Strategy',
+    palette: ['#f97316', '#7c2d12'],
+    motifKind: 'phases',
+    claims: [
+      { t: "Three-phase marketing moves a listing from private-exclusive to coming-soon to public MLS.", truth: true },
+      { t: "Guy Gal of Side has publicly called pre-marketing a distraction from the agent's real job.", truth: true },
+      { t: "Three-phase marketing was pioneered by Keller Williams in 2018.", truth: false }
+    ],
+    reveal: "Three-phase marketing is <strong>Compass's</strong> signature strategy, not Keller Williams's. KW is the archetypal legacy franchise — the opposite end of the inventory-strategy debate."
+  },
+  {
+    id: 17, difficulty: 'pro',
+    title: "The MLS Landscape",
+    kicker: 'MLS · Structure',
+    palette: ['#4338ca', '#1e1b4b'],
+    motifKind: 'network',
+    claims: [
+      { t: "The US has approximately 530 Multiple Listing Services.", truth: true },
+      { t: "MLSs are slowly consolidating through mergers and regional tie-ups.", truth: true },
+      { t: "The US has over 1,000 Multiple Listing Services.", truth: false }
+    ],
+    reveal: "The count is roughly <strong>530</strong>, not 1,000+. The system is famously fragmented, but nearly doubling the number makes the fragmentation sound even worse than it is."
+  },
+  {
+    id: 18, difficulty: 'pro',
+    title: "The Producer Power Law",
+    kicker: 'Agent Economics · Distribution',
+    palette: ['#be123c', '#4c0519'],
+    motifKind: 'pyramid',
+    claims: [
+      { t: "The top ~6.6% of agents handle roughly 17% of US transactions.", truth: true },
+      { t: "Agent count is the leading indicator of a brokerage's trajectory.", truth: true },
+      { t: "The top 1% of US agents handle more than 50% of all US transactions.", truth: false }
+    ],
+    reveal: "The real power-law is <strong>top 6.6% doing 17%</strong>. A top-1% / 50%+ curve would be Pareto-on-steroids — a dramatically more concentrated industry than the data shows."
+  },
+  {
+    id: 19, difficulty: 'pro',
+    title: "The Cost of Making a Loan",
+    kicker: 'Mortgage · Economics',
+    palette: ['#65a30d', '#1a2e05'],
+    motifKind: 'coin-stack',
+    claims: [
+      { t: "Industry cost-of-origination is approximately $12,000 per mortgage loan.", truth: true },
+      { t: "AI and agentic AI are reshaping loan-officer economics and workflow.", truth: true },
+      { t: "AI efficiencies have already pushed cost-of-origination below $5,000 per loan industry-wide.", truth: false }
+    ],
+    reveal: "Cost-of-origination is <strong>still around $12K per loan</strong>. AI is changing the trajectory but has not yet cut unit economics by more than half — that's the promise, not the current state."
+  },
+  {
+    id: 20, difficulty: 'pro',
+    title: "Your Listing, Your Lead",
+    kicker: 'Portal · Lead Routing',
+    palette: ['#16a34a', '#14532d'],
+    motifKind: 'arrow-lead',
+    claims: [
+      { t: "Homes.com's pitch centers on routing listing inquiries to the listing agent.", truth: true },
+      { t: "CoStar acquired Homes.com as the foundation of its residential portal strategy.", truth: true },
+      { t: "Zillow adopted a your-listing-your-lead model for its Premier Agent product in 2024.", truth: false }
+    ],
+    reveal: "Zillow has <strong>not</strong> adopted YLYL. Premier Agent still monetizes buyer-side inquiries routed to advertising buyer-agents. YLYL is Homes.com's flag — and the core philosophical rift between the two portals."
+  },
+  {
+    id: 21, difficulty: 'pro',
+    title: "Power Buyers, Pivoted",
+    kicker: 'Proptech · Power Buyer',
+    palette: ['#64748b', '#020617'],
+    motifKind: 'house-cash',
+    claims: [
+      { t: "Homeward pivoted from pure cash-offer to a Sell-Before-You-List product.", truth: true },
+      { t: "Orchard shifted its agent model from W-2 to 1099.", truth: true },
+      { t: "Homeward and Orchard were both acquired by Zillow in 2024.", truth: false }
+    ],
+    reveal: "Neither company was acquired by Zillow. Both survived the power-buyer crash by <strong>pivoting their own models</strong> — Homeward toward SBYL, Orchard toward lighter unit economics. Acquisition would be a cleaner ending than reality."
+  },
+  {
+    id: 22, difficulty: 'pro',
+    title: "Redfin's Employed-Agent Experiment",
+    kicker: 'Brokerage · Labor Model',
+    palette: ['#991b1b', '#450a0a'],
+    motifKind: 'employee',
+    claims: [
+      { t: "Redfin operated a W-2 employed-agent model with salary plus bonuses.", truth: true },
+      { t: "Rocket acquired Redfin in 2025, ending Redfin's independent public-company run.", truth: true },
+      { t: "Redfin's employed-agent model delivered industry-leading unit economics before the acquisition.", truth: false }
+    ],
+    reveal: "Redfin's model <strong>struggled economically</strong> for years — that's what made it an acquisition target, not an industry exemplar. The post-mortem concluded the employed-agent structure couldn't cover its cost under commission compression."
+  },
+
+  // ======================= BOSS (23-33) =======================
+  {
+    id: 23, difficulty: 'boss',
+    title: "Portals Beyond US Borders",
+    kicker: 'International · Portals',
+    palette: ['#0284c7', '#082f49'],
+    motifKind: 'globe',
+    claims: [
+      { t: "Hemnet dominates Swedish residential search on a seller-paid listing-fee model.", truth: true },
+      { t: "REA Group operates realestate.com.au, Australia's dominant residential portal.", truth: true },
+      { t: "Rightmove is Australia's #1 real estate portal.", truth: false }
+    ],
+    reveal: "Rightmove is <strong>the UK's</strong> #1 portal, not Australia's. Australia's dominant portal is <strong>REA Group</strong> (realestate.com.au). Easy to slip if you're treating all non-US portals as a single bucket."
+  },
+  {
+    id: 24, difficulty: 'boss',
+    title: "The Southeast Asian Portal King",
+    kicker: 'International · Portals',
+    palette: ['#0d9488', '#042f2e'],
+    motifKind: 'guru',
+    claims: [
+      { t: "PropertyGuru is the leading residential real estate portal in Southeast Asia.", truth: true },
+      { t: "PropertyGuru operates across four markets with roughly 40M monthly active users.", truth: true },
+      { t: "PropertyGuru is headquartered in Mumbai and primarily serves India.", truth: false }
+    ],
+    reveal: "PropertyGuru is a <strong>Southeast Asian</strong> portal, not Indian. It's Singapore-anchored and covers markets like Singapore, Malaysia, Thailand, and Vietnam — a very different geography."
+  },
+  {
+    id: 25, difficulty: 'boss',
+    title: "The Subscription Bet",
+    kicker: 'Brokerage · Pricing',
+    palette: ['#7e22ce', '#3b0764'],
+    motifKind: 'subscription',
+    claims: [
+      { t: "Pinnacle Realty Advisors is a subscription brokerage led by CEO Sam Sawyer.", truth: true },
+      { t: "Under subscription brokerage models, agents keep 100% of their commissions.", truth: true },
+      { t: "Subscription brokerage has surpassed cloud brokerage as the fastest-growing US brokerage segment.", truth: false }
+    ],
+    reveal: "Subscription brokerage is <strong>still niche</strong>. Cloud brokerage (eXp, Real) remains the dominant growth segment by agent count. Subscription is an emerging model, not a new leader."
+  },
+  {
+    id: 26, difficulty: 'boss',
+    title: "The Zillow-Alumni Lender",
+    kicker: 'Mortgage · Startup',
+    palette: ['#f59e0b', '#7c2d12'],
+    motifKind: 'tomo',
+    claims: [
+      { t: "Tomo is a digital-mortgage startup founded by ex-Zillow leadership.", truth: true },
+      { t: "Greg Schwartz, Tomo's CEO, is a former president at Zillow.", truth: true },
+      { t: "Tomo was acquired by Rocket in 2025 as part of Rocket's ecosystem build-out.", truth: false }
+    ],
+    reveal: "Tomo remains <strong>independent</strong>. Rocket's 2025 acquisitions were Redfin and Mr. Cooper — Tomo was not on that list. The exaggeration rides on the plausibility of lumping all Rocket M&A together."
+  },
+  {
+    id: 27, difficulty: 'boss',
+    title: "What Didn't Work: Aalto",
+    kicker: 'Proptech · Post-Mortem',
+    palette: ['#6b7280', '#0f172a'],
+    motifKind: 'ghost',
+    claims: [
+      { t: "Aalto was an off-market home marketplace pitched as a digital agent.", truth: true },
+      { t: "Aalto was founded by Nick Narodny.", truth: true },
+      { t: "Aalto was acquired by Zillow shortly before winding down its operations.", truth: false }
+    ],
+    reveal: "Aalto <strong>failed and shut down</strong> — it was not acquired. DelPrete dedicated an entire 'What Didn't Work' episode to the company because failure (not exit) is the lesson."
+  },
+  {
+    id: 28, difficulty: 'boss',
+    title: "The Invisible Brokerage",
+    kicker: 'Brokerage · White-Label',
+    palette: ['#a16207', '#422006'],
+    motifKind: 'boutique',
+    claims: [
+      { t: "Side operates as a white-label 'invisible brokerage' for boutique independent brands.", truth: true },
+      { t: "Guy Gal is Side's CEO and founder.", truth: true },
+      { t: "Side is the largest publicly traded residential brokerage in the United States.", truth: false }
+    ],
+    reveal: "Side is <strong>private</strong>, not publicly traded — and not the largest anything. Its whole value proposition is remaining invisible behind boutique brands. 'Largest public' is the opposite of Side's entire thesis."
+  },
+  {
+    id: 29, difficulty: 'boss',
+    title: "Keller Williams Alumni",
+    kicker: 'Leadership · History',
+    palette: ['#dc2626', '#450a0a'],
+    motifKind: 'crown-alt',
+    claims: [
+      { t: "Chris Heller is a former CEO of Keller Williams.", truth: true },
+      { t: "Josh Team is a former President of Keller Williams.", truth: true },
+      { t: "Josh Team served as CEO of Keller Williams, bridging Heller's and a subsequent era of leadership.", truth: false }
+    ],
+    reveal: "Josh Team was <strong>President</strong>, not CEO. The attribution swap is subtle — both men were senior at KW, but only Heller held the CEO title in this comparison."
+  },
+  {
+    id: 30, difficulty: 'boss',
+    title: "The Independent Luxury Holdout",
+    kicker: 'Brokerage · Boutique',
+    palette: ['#1e40af', '#0c1b3a'],
+    motifKind: 'mountain',
+    claims: [
+      { t: "Slifer Smith & Frampton is a legacy independent luxury brokerage in Colorado.", truth: true },
+      { t: "Orly Ripmaster is President (Front Range) at Slifer Smith & Frampton.", truth: true },
+      { t: "Slifer Smith & Frampton was acquired by Compass in 2024.", truth: false }
+    ],
+    reveal: "Slifer Smith & Frampton <strong>remains independent</strong>. That independence is the entire point — it's Ripmaster's archetype for the 'private, independent, legacy' middle of the brokerage 2x2. A Compass acquisition would invalidate the thesis."
+  },
+  {
+    id: 31, difficulty: 'boss',
+    title: "Pacaso's Co-Ownership Pitch",
+    kicker: 'Proptech · Second Homes',
+    palette: ['#0891b2', '#164e63'],
+    motifKind: 'fraction',
+    claims: [
+      { t: "Pacaso is a second-home co-ownership platform founded by Austin Allison.", truth: true },
+      { t: "Austin Allison previously founded Dotloop, which he eventually sold to Zillow.", truth: true },
+      { t: "Pacaso operates a timeshare model where owners book specific weeks each year.", truth: false }
+    ],
+    reveal: "Pacaso is <strong>fractional co-ownership</strong>, not timeshare. Owners hold equity shares and schedule access — the legal and tax structure, and the pitch, are deliberately distinct from week-based timeshares."
+  },
+  {
+    id: 32, difficulty: 'boss',
+    title: "The Scheduling Giant",
+    kicker: 'Proptech · Transactions',
+    palette: ['#2563eb', '#172554'],
+    motifKind: 'schedule',
+    claims: [
+      { t: "ShowingTime touches roughly 70-80% of US home transactions through its scheduling service.", truth: true },
+      { t: "ShowingTime is owned by Zillow.", truth: true },
+      { t: "ShowingTime was built in-house by Zillow as part of its original product stack.", truth: false }
+    ],
+    reveal: "ShowingTime was <strong>acquired</strong> by Zillow, not built in-house. Its scale and transaction penetration are real — but Zillow bought that reach, it didn't construct it."
+  },
+  {
+    id: 33, difficulty: 'boss',
+    title: "Dotloop's Origin Story",
+    kicker: 'Proptech · Transactions',
+    palette: ['#ea580c', '#431407'],
+    motifKind: 'loop-sign',
+    claims: [
+      { t: "Dotloop is a transaction-management and e-signature platform.", truth: true },
+      { t: "Dotloop is owned by Zillow.", truth: true },
+      { t: "Dotloop was founded by Rich Barton as part of his broader real-estate-tech thesis.", truth: false }
+    ],
+    reveal: "Dotloop was founded by <strong>Austin Allison</strong>, not Rich Barton. Barton co-founded Zillow (and Expedia and Glassdoor) — an adjacent legend, but the wrong attribution here. Allison went on to found Pacaso after selling Dotloop to Zillow."
+  }
+];
+
+// ==================================================================
+// GAME STATE & LOGIC
+// ==================================================================
+const state = {
+  difficulty: null,
+  rounds: [],
+  idx: 0,
+  score: 0,
+  answers: [] // { roundId, correct, pickedIdx, exaggerationIdx }
+};
+
+const DIFFICULTY_META = {
+  rookie: { label: 'Rookie', emoji: '🌱', color: '#10d999' },
+  pro:    { label: 'Pro',    emoji: '🎯', color: '#ffb800' },
+  boss:   { label: 'Boss',   emoji: '👑', color: '#ff3b5c' }
+};
+
+function startGame(difficulty) {
+  state.difficulty = difficulty;
+  state.rounds = ALL_ROUNDS.filter(r => r.difficulty === difficulty);
+  state.idx = 0;
+  state.score = 0;
+  state.answers = [];
+  show('game');
+  renderRound();
+}
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function exitToSplash() {
+  if (state.idx > 0 && state.idx < state.rounds.length) {
+    if (!confirm('Exit this round? Your progress in this session will be lost.')) return;
+  }
+  state.difficulty = null;
+  state.rounds = [];
+  state.idx = 0;
+  state.score = 0;
+  state.answers = [];
+  show('splash');
+}
+
+function renderRound() {
+  const r = state.rounds[state.idx];
+  const meta = DIFFICULTY_META[state.difficulty];
+  const gradient = `linear-gradient(135deg, ${r.palette[0]} 0%, ${r.palette[1]} 100%)`;
+  const paletteLight = 'rgba(255,255,255,0.82)';
+
+  const progressDots = state.rounds.map((_, i) => {
+    let cls = 'progress-dot';
+    if (i < state.idx) cls += ' filled';
+    else if (i === state.idx) cls += ' current';
+    return `<div class="${cls}"></div>`;
+  }).join('');
+
+  const statementsHtml = r.claims.map((c, i) => `
+    <div class="statement-card" data-idx="${i}" onclick="handlePick(${i})" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();handlePick(${i});}">
+      <div class="statement-label">${String.fromCharCode(65 + i)}</div>
+      <div class="statement-text">${c.t}</div>
+      <div class="verdict"></div>
+    </div>
+  `).join('');
+
+  document.getElementById('game').innerHTML = `
+    <div class="top-nav">
+      <div class="crumb">
+        <span>Two Truths &amp; an Exaggeration</span>
+        <span class="divider">/</span>
+        <span class="difficulty-tag">${meta.emoji} ${meta.label}</span>
+      </div>
+      <button class="btn-exit" onclick="exitToSplash()" aria-label="Exit to splash screen">Exit</button>
+    </div>
+    <section class="hero">
+      <div class="hero-bg" style="background: ${gradient};"></div>
+      <div class="hero-motif">${motif(r.motifKind, paletteLight)}</div>
+      <div class="hero-noise"></div>
+      <div class="hero-content">
+        <div class="hero-meta">
+          <span class="pill">Round ${state.idx + 1} of ${state.rounds.length}</span>
+          <span class="pill">${r.kicker}</span>
+        </div>
+        <h2 class="hero-title">${r.title}</h2>
+        <p class="hero-prompt">Two of the claims below are accurate to the source material. One is exaggerated. Pick the exaggeration.</p>
+      </div>
+    </section>
+    <div class="progress-wrap">
+      <div class="progress">
+        ${progressDots}
+        <span class="progress-counter">${state.idx + 1}/${state.rounds.length}</span>
+      </div>
+    </div>
+    <section class="statements">
+      <div class="statements-label">Choose the exaggeration</div>
+      ${statementsHtml}
+    </section>
+    <div id="revealPanel" class="reveal-panel"></div>
+    <div id="navRow" class="nav-row">
+      <div class="score-chip"><strong>${state.score}</strong> correct of ${state.idx}</div>
+      <div></div>
+    </div>
+  `;
+}
+
+function handlePick(pickedIdx) {
+  const r = state.rounds[state.idx];
+  const exaggerationIdx = r.claims.findIndex(c => !c.truth);
+  const correct = pickedIdx === exaggerationIdx;
+
+  if (state.answers[state.idx] !== undefined) return; // already answered
+
+  state.answers[state.idx] = { roundId: r.id, correct, pickedIdx, exaggerationIdx };
+  if (correct) state.score++;
+
+  // Mark cards with their true nature + user pick
+  document.querySelectorAll('.statement-card').forEach((el, i) => {
+    el.classList.add('disabled');
+    const claim = r.claims[i];
+    if (claim.truth) {
+      el.classList.add('truth');
+      el.querySelector('.verdict').textContent = 'Truth';
+    } else {
+      el.classList.add('exaggeration');
+      el.querySelector('.verdict').textContent = 'Exaggeration';
+    }
+    if (i === pickedIdx) {
+      el.classList.add(correct ? 'user-pick-correct' : 'user-pick-incorrect');
+    } else {
+      el.classList.add('dimmed');
+    }
+    el.onclick = null;
+  });
+
+  // Show reveal panel
+  const revealHtml = `
+    <div class="reveal-banner ${correct ? 'correct' : 'incorrect'}">
+      <div class="reveal-banner-icon"><span>${correct ? '✓' : '✕'}</span></div>
+      <div>${correct ? "Correct — you spotted the exaggeration." : "Not quite — that one was accurate to the source."}</div>
+    </div>
+    <div class="reveal-explanation">
+      <h4>What actually happened</h4>
+      <p>${r.reveal}</p>
+    </div>
+  `;
+  const rp = document.getElementById('revealPanel');
+  rp.innerHTML = revealHtml;
+  rp.classList.add('show');
+
+  // Update nav row
+  const isLast = state.idx === state.rounds.length - 1;
+  document.getElementById('navRow').innerHTML = `
+    <div class="score-chip"><strong>${state.score}</strong> correct of ${state.idx + 1}</div>
+    <button class="btn" onclick="nextRound()" aria-label="${isLast ? 'See your results' : 'Go to next round'}">
+      ${isLast ? 'See Results' : 'Next Round'} <span class="btn-arrow">→</span>
+    </button>
+  `;
+
+  // Smooth scroll to reveal so user sees both explanation and Next button
+  setTimeout(() => {
+    rp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 120);
+}
+
+function nextRound() {
+  if (state.idx >= state.rounds.length - 1) {
+    renderEnd();
+    return;
+  }
+  state.idx++;
+  renderRound();
+}
+
+function renderEnd() {
+  const total = state.rounds.length;
+  const score = state.score;
+  const pct = Math.round((score / total) * 100);
+  const meta = DIFFICULTY_META[state.difficulty];
+
+  let grade, gradeClass, message, nextAction;
+
+  if (pct >= 90) {
+    grade = 'Expert';
+    gradeClass = 'excellent';
+    message = state.difficulty === 'boss'
+      ? "You've mastered Boss-level industry detail. This is deeply-read terrain — well done."
+      : `You clearly know ${meta.label}-level material cold. Time to level up.`;
+    nextAction = state.difficulty === 'boss' ? null : (state.difficulty === 'rookie' ? 'pro' : 'boss');
+  } else if (pct >= 70) {
+    grade = 'Strong';
+    gradeClass = 'strong';
+    message = state.difficulty === 'boss'
+      ? "Impressive. Boss-level is unforgiving — most industry veterans would settle here."
+      : `Solid ${meta.label} performance. You could probably handle the next tier.`;
+    nextAction = state.difficulty === 'boss' ? null : (state.difficulty === 'rookie' ? 'pro' : 'boss');
+  } else if (pct >= 45) {
+    grade = 'Developing';
+    gradeClass = 'okay';
+    message = `Mixed bag. A few of these are genuinely tricky — another run at ${meta.label} should cement the fundamentals before you step up.`;
+    nextAction = 'retry';
+  } else {
+    grade = 'Needs Review';
+    gradeClass = 'weak';
+    message = `These are the ${meta.label.toLowerCase()}-level questions — worth another pass before heading higher. The wiki has full source context for every claim.`;
+    nextAction = 'retry';
+  }
+
+  const correctCount = state.score;
+  const wrongCount = total - state.score;
+
+  const nextButton = (() => {
+    if (nextAction === 'retry') {
+      return `<button class="btn" onclick="startGame('${state.difficulty}')">Try ${meta.label} Again <span class="btn-arrow">↻</span></button>`;
+    }
+    if (nextAction) {
+      const nextMeta = DIFFICULTY_META[nextAction];
+      return `<button class="btn" onclick="startGame('${nextAction}')">Level Up to ${nextMeta.label} ${nextMeta.emoji} <span class="btn-arrow">→</span></button>`;
+    }
+    // boss + excellent
+    return `<button class="btn" onclick="startGame('boss')">Play Boss Again <span class="btn-arrow">↻</span></button>`;
+  })();
+
+  const endGradient = pct >= 70
+    ? 'radial-gradient(ellipse at top, rgba(16, 217, 153, 0.15) 0%, transparent 55%)'
+    : pct >= 45
+    ? 'radial-gradient(ellipse at top, rgba(255, 184, 0, 0.15) 0%, transparent 55%)'
+    : 'radial-gradient(ellipse at top, rgba(255, 59, 92, 0.15) 0%, transparent 55%)';
+
+  document.getElementById('end').innerHTML = `
+    <div class="end-bg" style="background: ${endGradient};"></div>
+    <div class="end-content">
+      <div class="end-kicker">${meta.emoji} ${meta.label} Complete</div>
+      <div class="grade-badge ${gradeClass}">${grade}</div>
+      <div class="score-display">${score}<span class="denom">/${total}</span></div>
+      <div class="score-percent">${pct}% accuracy</div>
+      <p class="end-message">${message}</p>
+      <div class="end-buttons">
+        ${nextButton}
+        <button class="btn btn-ghost" onclick="exitToSplash()">Back to Start</button>
+      </div>
+      <div class="breakdown">
+        <div class="breakdown-stat"><div class="n" style="color: var(--success);">${correctCount}</div><div class="l">Correct</div></div>
+        <div class="breakdown-stat"><div class="n" style="color: var(--danger);">${wrongCount}</div><div class="l">Missed</div></div>
+        <div class="breakdown-stat"><div class="n">${pct}%</div><div class="l">Accuracy</div></div>
+      </div>
+    </div>
+  `;
+  show('end');
+}
+
+// Keyboard shortcuts: A/B/C to pick, Enter/Space to continue
+document.addEventListener('keydown', (e) => {
+  if (document.getElementById('game').classList.contains('active')) {
+    const key = e.key.toLowerCase();
+    if (['a','b','c'].includes(key) && state.answers[state.idx] === undefined) {
+      const idx = key.charCodeAt(0) - 97;
+      handlePick(idx);
+    } else if ((e.key === 'Enter' || e.key === ' ') && state.answers[state.idx] !== undefined) {
+      e.preventDefault();
+      nextRound();
+    }
+  }
+});
+
+// ==================================================================
+// DATA INTEGRITY CHECK (runs once on load — surfaces any issues)
+// ==================================================================
+(function validate() {
+  const bucket = { rookie: 0, pro: 0, boss: 0 };
+  const issues = [];
+  ALL_ROUNDS.forEach(r => {
+    bucket[r.difficulty] = (bucket[r.difficulty] || 0) + 1;
+    if (!r.claims || r.claims.length !== 3) issues.push(`Round ${r.id}: expected 3 claims, got ${r.claims?.length}`);
+    const truths = r.claims.filter(c => c.truth).length;
+    const exags = r.claims.filter(c => !c.truth).length;
+    if (truths !== 2 || exags !== 1) issues.push(`Round ${r.id}: expected 2 truths + 1 exaggeration, got ${truths}T + ${exags}E`);
+    if (!r.reveal) issues.push(`Round ${r.id}: missing reveal text`);
+    if (!r.palette || r.palette.length !== 2) issues.push(`Round ${r.id}: palette missing or malformed`);
+    if (!r.motifKind) issues.push(`Round ${r.id}: missing motifKind`);
+  });
+  ['rookie','pro','boss'].forEach(d => {
+    if (bucket[d] !== 11) issues.push(`Difficulty ${d}: expected 11 rounds, got ${bucket[d]}`);
+  });
+  if (issues.length) console.error('Data integrity issues:', issues);
+  else console.log(`[OK] 33 rounds loaded · 11 rookie · 11 pro · 11 boss · 99 total claims`);
+})();
+</script>
+</body>
+</html>
